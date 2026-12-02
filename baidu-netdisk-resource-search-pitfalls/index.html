@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>搜 百度网盘资源：网盘资源聚合搜索的 3 个只有动手才知道的坑</title>
+<meta name="description" content="网盘资源聚合搜索站的实际使用经验：关键词过长会搜空、结果卡片只给短链接、失效免责写在关于页，加上接口里能查到的收录量，3 个动手才知道的细节。">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0f1115;color:#d7dbe0;
+     font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:48px 22px 90px}
+a{color:#7dd3fc;text-decoration:none}
+a:hover{text-decoration:underline}
+header.site{border-bottom:1px solid #21262d;padding-bottom:22px;margin-bottom:38px}
+header.site h1{margin:0 0 8px;font-size:24px;letter-spacing:-.02em}
+header.site p{margin:0;color:#8b949e;font-size:14px}
+article h1{font-size:30px;line-height:1.25;letter-spacing:-.02em;margin:0 0 8px}
+article time{color:#8b949e;font-size:13px}
+article h2{font-size:21px;margin:34px 0 10px;letter-spacing:-.01em}
+article h3{font-size:17px;margin:26px 0 8px}
+article p{margin:14px 0}
+article ul,article ol{margin:14px 0;padding-left:22px}
+article li{margin:6px 0}
+article code{background:#1c2128;padding:2px 6px;border-radius:4px;font-size:14px;
+             font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+article pre{background:#161b22;border:1px solid #21262d;border-radius:8px;
+            padding:14px 16px;overflow-x:auto}
+article pre code{background:none;padding:0;font-size:13px;line-height:1.6}
+article blockquote{border-left:3px solid #30363d;margin:16px 0;padding:2px 0 2px 16px;color:#9ba3ad}
+ul.posts{list-style:none;padding:0;margin:0}
+ul.posts li{border-bottom:1px solid #21262d;padding:20px 0}
+ul.posts li:last-child{border-bottom:0}
+ul.posts h2{margin:0 0 6px;font-size:19px;font-weight:600}
+ul.posts h2 a{color:#e6edf3}
+ul.posts h2 a:hover{color:#7dd3fc}
+ul.posts time{color:#8b949e;font-size:13px}
+ul.posts p{margin:8px 0 0;color:#9ba3ad;font-size:15px}
+footer.site{margin-top:60px;padding-top:22px;border-top:1px solid #21262d;
+            color:#6e7681;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+  <h1><a href="/" style="color:inherit">Tom Hargreaves</a></h1>
+  <p>Notes on automation, scraping, and the parts of it that break in production.</p>
+</header>
+<article><h1>搜 百度网盘资源：网盘资源聚合搜索的 3 个只有动手才知道的坑</h1><time>2026-12-02</time>
+<h2>为什么我会找聚合搜索站</h2>
+<p>要一份资源，很多人的第一反应是打开百度网盘直接搜。但分享链接散落在夸克、阿里云盘这些盘里，单个客户端的搜索框翻不全。聚合搜索站就是干这个的：把公开的网盘分享链接收进来，按关键词给你一串能点的直达入口。</p>
+<p>我用的一个是「直接搜」，它的定位一句话：全网盘影视·资料一键直达。不用注册，站上也没有任何付费入口，打开就能搜。</p>
+<h2>结果卡片其实只有三样</h2>
+<p>首页输入关键词、点「立即搜索」之后，每条结果是一张卡片，上面就三样东西：</p>
+<ul><li>资源标题（比如某条搜出来的是「ABCbook（26集）AR0.8」）</li><li>盘别徽章，只有两种：夸克网盘 或 阿里云盘</li><li>一条短链接，形如 <code>https://zhijiesou.top/f2cJvcA7UZa7</code>，点它跳到对应盘的分享页</li></ul>
+<p>每页 10 条，底部是上一页/下一页，全程不要求登录。</p>
+<h3>短链接等于多一跳</h3>
+<p>资源不存放在站上——关于页写得明白：本站不存储任何资源文件，所有结果均来自公开渠道。卡片给的是站自己的短链接，再由它跳到网盘真正的分享地址。这意味着盘方把原文件删掉之后，你遇到的是分享页失效，短链接本身不会先坏。关于页的免责声明也很直接：资源均来自网络、仅供学习交流，下载后 24 小时内删除，且不对搜索结果的准确性、有效性作保证。也就是说坏链不是意外，是常态，搜到一条点不动就翻下一条。</p>
+<h2>关键词太长会直接搜空</h2>
+<p>这个是实际搜过才注意到的：搜不到东西时，空结果页给的建议是「换个更简短的关键词」。而首页「本周热搜」的第一名，不是某个资源名，是一句报错——「搜索关键词过长，请重新输入」，119 次；第二名才是资源词「电子书」15 次。把完整片名、年份、分辨率一整串贴进去，多半是空结果；拆成短词分段搜更稳。</p>
+<h2>一个能查到的数字</h2>
+<p>写这篇文章时我顺带看了它的接口返回：收录资源数报的是 231,633 条（<code>/api/home</code> 当时的返回值）。量级够日常「搜了再点去分享页」这个用法了，而且结果按盘别分好两类，点之前就知道该开哪个 App 去转存。</p>
+<p>如果你平时搜的就是 百度网盘资源，我把它按这个名字放在了书签里——它实际索引的是夸克和阿里云盘的分享链接：<a href="https://zhijiesou.top/">百度网盘资源</a></p></article>
+<footer class="site">
+  <p>Tom Hargreaves</p>
+</footer>
+</div>
+</body>
+</html>
