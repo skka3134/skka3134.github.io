@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The solitaire rule nobody warns you about: whether suits matter</title>
+<meta name="description" content="Klondike, Spider and TriPeaks all look like card games but treat suits completely differently. A field guide to the two camps, from the game pages&#x27; own FAQs.">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0f1115;color:#d7dbe0;
+     font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:48px 22px 90px}
+a{color:#7dd3fc;text-decoration:none}
+a:hover{text-decoration:underline}
+header.site{border-bottom:1px solid #21262d;padding-bottom:22px;margin-bottom:38px}
+header.site h1{margin:0 0 8px;font-size:24px;letter-spacing:-.02em}
+header.site p{margin:0;color:#8b949e;font-size:14px}
+article h1{font-size:30px;line-height:1.25;letter-spacing:-.02em;margin:0 0 8px}
+article time{color:#8b949e;font-size:13px}
+article h2{font-size:21px;margin:34px 0 10px;letter-spacing:-.01em}
+article h3{font-size:17px;margin:26px 0 8px}
+article p{margin:14px 0}
+article ul,article ol{margin:14px 0;padding-left:22px}
+article li{margin:6px 0}
+article code{background:#1c2128;padding:2px 6px;border-radius:4px;font-size:14px;
+             font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+article pre{background:#161b22;border:1px solid #21262d;border-radius:8px;
+            padding:14px 16px;overflow-x:auto}
+article pre code{background:none;padding:0;font-size:13px;line-height:1.6}
+article blockquote{border-left:3px solid #30363d;margin:16px 0;padding:2px 0 2px 16px;color:#9ba3ad}
+ul.posts{list-style:none;padding:0;margin:0}
+ul.posts li{border-bottom:1px solid #21262d;padding:20px 0}
+ul.posts li:last-child{border-bottom:0}
+ul.posts h2{margin:0 0 6px;font-size:19px;font-weight:600}
+ul.posts h2 a{color:#e6edf3}
+ul.posts h2 a:hover{color:#7dd3fc}
+ul.posts time{color:#8b949e;font-size:13px}
+ul.posts p{margin:8px 0 0;color:#9ba3ad;font-size:15px}
+footer.site{margin-top:60px;padding-top:22px;border-top:1px solid #21262d;
+            color:#6e7681;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+  <h1><a href="/" style="color:inherit">Tom Hargreaves</a></h1>
+  <p>Notes on automation, scraping, and the parts of it that break in production.</p>
+</header>
+<article><h1>The solitaire rule nobody warns you about: whether suits matter</h1><time>2026-12-04</time>
+<p>When you open a new solitaire game, the first thing to find out is not the controls — it is whether the game cares about suits at all. Klondike, Spider and TriPeaks all look like "card games", but the rules treat suits completely differently, and getting this wrong is how you make a legal-looking move that instantly buries the deal. On <a href="https://playsolitaire.top/">playsolitaire</a>, the 99 games split into two camps. Know which camp you are in before the first move.</p>
+<h2>Suit games: the suit is part of the rule</h2>
+<h3>Klondike — suits decide where a card goes</h3>
+<p>In Klondike you build tableau piles in descending order, alternating colors, and foundations in ascending order of a single suit. The color alternation is a suit rule in disguise: a black nine only goes on a red ten, and the red eight on top of that is the only card that can follow. The site's own FAQ adds two things worth knowing before you start:</p>
+<ul><li>Draw one is the forgiving version and the right place to start; draw three is noticeably harder.</li><li>Roughly a third of draw-three deals are winnable with perfect play — plenty are dead from the start.</li></ul>
+<p>So when a draw-three game dies quickly, it may not be your mistake. That is a property of the deal, and it is why a losing streak in Klondike is not evidence that you are doing anything wrong.</p>
+<h3>Spider — suits decide what you can lift</h3>
+<p>Spider is the strictest about suits, and the FAQ on the game page states the three rules that trip everyone up:</p>
+<ul><li>"One suit" means the deck is one suit repeated eight times, so every card can stack on every other. Three and four suits get harder.</li><li>You can stack mixed suits, but only a same-suit run in descending order can be picked up.</li><li>You cannot deal from the stock while a tableau column is empty. Fill every column first.</li></ul>
+<p>The second rule is the one people miss. You can build a mixed-suit pile all day, but the moment you want to move it, only the part that is same-suit and descending actually lifts. Leaving a mixed run at the bottom of a column can trap a card you need on the other side of the board.</p>
+<h2>Rank games: suits are decoration</h2>
+<h3>TriPeaks — the number is everything</h3>
+<p>The TriPeaks FAQ is refreshingly blunt: "Does suit matter? No. TriPeaks is a rank game. Only the number or letter on the card matters."</p>
+<p>You remove top cards that are 1 higher or 1 lower in value than the open card at the bottom. A queen can follow a king, a two can follow a three, and the suit on either card is irrelevant. When no move is available, you turn a card from the stock — it becomes your new current card. The page also mentions a second mode: Classic TriPeaks or 100 different TriPeaks levels, if the endless dealing gets samey.</p>
+<p>The practical upshot is that in TriPeaks you should scan for rank neighbors, not suit patterns. Most players who stall are looking for the wrong relationship.</p>
+<h2>How to tell which camp a game is in</h2>
+<p>You do not need to guess. On the site, every game page has a "Common questions" block, and the first or second question usually settles it — Klondike's page answers draw-one versus draw-three, Spider's answers "what does one suit mean", TriPeaks' answers "does suit matter". Reading that block before the first move takes ten seconds and tells you more than any tutorial.</p>
+<h2>Picking a game by how much suit-awareness you want</h2>
+<p>If the suit logic is the part you enjoy, Klondike draw-one and the lower-suit Spider games give you the most of it without the brutality. If you want to switch your brain off and just clear cards, TriPeaks and the other rank games are the better fit. All of them sit behind the same click-to-load launcher — no account, no download — so trying one of each takes about a minute. The full catalogue, from Klondike through the 53 games under "More", is at <a href="https://playsolitaire.top/">playsolitaire</a>.</p></article>
+<footer class="site">
+  <p>Tom Hargreaves</p>
+</footer>
+</div>
+</body>
+</html>
