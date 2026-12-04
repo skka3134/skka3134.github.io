@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>百度网盘资源搜不到时，我用直接搜的几种实际用法</title>
+<meta name="description" content="直接搜（zhijiesou.top）是一个免费的网盘资源搜索站，聚合公开分享链接。本文记录它的实际用法、结果卡片结构，以及只有搜过才知道的限制。">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0f1115;color:#d7dbe0;
+     font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:48px 22px 90px}
+a{color:#7dd3fc;text-decoration:none}
+a:hover{text-decoration:underline}
+header.site{border-bottom:1px solid #21262d;padding-bottom:22px;margin-bottom:38px}
+header.site h1{margin:0 0 8px;font-size:24px;letter-spacing:-.02em}
+header.site p{margin:0;color:#8b949e;font-size:14px}
+article h1{font-size:30px;line-height:1.25;letter-spacing:-.02em;margin:0 0 8px}
+article time{color:#8b949e;font-size:13px}
+article h2{font-size:21px;margin:34px 0 10px;letter-spacing:-.01em}
+article h3{font-size:17px;margin:26px 0 8px}
+article p{margin:14px 0}
+article ul,article ol{margin:14px 0;padding-left:22px}
+article li{margin:6px 0}
+article code{background:#1c2128;padding:2px 6px;border-radius:4px;font-size:14px;
+             font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+article pre{background:#161b22;border:1px solid #21262d;border-radius:8px;
+            padding:14px 16px;overflow-x:auto}
+article pre code{background:none;padding:0;font-size:13px;line-height:1.6}
+article blockquote{border-left:3px solid #30363d;margin:16px 0;padding:2px 0 2px 16px;color:#9ba3ad}
+ul.posts{list-style:none;padding:0;margin:0}
+ul.posts li{border-bottom:1px solid #21262d;padding:20px 0}
+ul.posts li:last-child{border-bottom:0}
+ul.posts h2{margin:0 0 6px;font-size:19px;font-weight:600}
+ul.posts h2 a{color:#e6edf3}
+ul.posts h2 a:hover{color:#7dd3fc}
+ul.posts time{color:#8b949e;font-size:13px}
+ul.posts p{margin:8px 0 0;color:#9ba3ad;font-size:15px}
+footer.site{margin-top:60px;padding-top:22px;border-top:1px solid #21262d;
+            color:#6e7681;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+  <h1><a href="/" style="color:inherit">Tom Hargreaves</a></h1>
+  <p>Notes on automation, scraping, and the parts of it that break in production.</p>
+</header>
+<article><h1>百度网盘资源搜不到时，我用直接搜的几种实际用法</h1><time>2026-12-04</time>
+<h2>一、它是什么</h2>
+<p>直接搜（zhijiesou.top）是一个免费的网盘资源搜索工具，定位是「全网盘影视·资料一键直达」。它不上传、不存储、不分发任何资源文件，所有结果都来自公开渠道；站上也没有任何付费入口，打开就能搜，全程不要求注册或登录。</p>
+<p>关于页写得很直接：聚合整理公开的网盘分享链接，按关键词快速检索；提供热门搜索，方便发现大家都在找的资源；一键跳转到网盘分享页，省去层层查找的麻烦。特点三条：搜索快（关键词即时检索，结果秒级呈现）、资源多（海量公开分享链接持续更新）、完全免费（无需注册，打开即可使用）。</p>
+<h2>二、实际怎么用</h2>
+<p>打开首页，输入关键词，点「立即搜索」。每条结果是一张卡片，上面就三样东西：</p>
+<ul><li>资源标题（比如某条搜出来的是「ABCbook（26集）AR0.8」这类）</li><li>盘别徽章，站上实际出现的是两类：夸克网盘 或 阿里云盘</li><li>一条短链接，形如 <code>https://zhijiesou.top/f2cJvcA7UZa7</code>，点它跳到对应盘的分享页</li></ul>
+<p>每页 10 条，底部是上一页 / 下一页。写这篇文章时 <code>/api/home</code> 返回的收录总量是 228,011 条，量级够日常「搜了再点去分享页」这个用法。</p>
+<h2>三、只有用过才知道的限制</h2>
+<h3>1. 关键词别写太长</h3>
+<p>空结果页给的建议是「换个更简短的关键词」。本周热搜第一名不是某个资源名，而是「搜索关键词过长，请重新输入」（135 次），第二名才是资源词「极搜」（40 次）。把完整片名、年份、分辨率一整串贴进去，多半搜空；拆成短词分段搜更稳。热搜里出现的其它词也印证了这点：「侠盗猎车罪恶都市」「电子书」「模拟人生」「剪映」都是短词。</p>
+<h3>2. 短链接等于多一跳</h3>
+<p>资源不存放在站上，卡片给的是站自己的短链接，再由它跳到网盘真正的分享地址。这意味着盘方把原文件删掉之后，你遇到的是分享页失效，短链接本身不会先坏。关于页的免责声明也很直接：资源均来源于网络，仅供学习交流，请在下载后 24 小时内删除；本站不对搜索结果的准确性、有效性作保证。也就是说坏链不是意外，是常态，搜到一条点不动就翻下一条。</p>
+<h3>3. 它不对结果负责</h3>
+<p>服务条款里写明：本站仅提供公开分享链接的检索与跳转服务，不对搜索结果的真实性、完整性、时效性作任何承诺。因使用本站或访问第三方链接而产生的任何后果，由使用者自行承担。这不是客套话——搜到的链接能不能打开、文件是不是你要的那版，都要你自己点开确认。</p>
+<h2>四、它不做什么</h2>
+<ul><li>不上传、不存储、不分发任何资源文件</li><li>不保证搜索结果准确、有效、时效</li><li>没有注册、没有会员、没有付费入口</li></ul>
+<h2>五、小结</h2>
+<p>如果你平时搜的就是 百度网盘资源，把它按这个名字放在书签里——它实际索引的是夸克和阿里云盘的公开分享链接，打开就能搜：<a href="https://zhijiesou.top/">百度网盘资源</a></p></article>
+<footer class="site">
+  <p>Tom Hargreaves</p>
+</footer>
+</div>
+</body>
+</html>
