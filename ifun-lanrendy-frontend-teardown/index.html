@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我把 ifun（lanrendy.top）的前端代码读了一遍：接口、分页和封面代理的真实样子</title>
+<meta name="description" content="实测拆解 ifun（lanrendy.top）的前端：全站数据走 /api/at/json 一个接口，分页每页 24 条对上游 20 条，封面走五域名代理加三级回退，搜索页自动加 noindex。">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0f1115;color:#d7dbe0;
+     font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:48px 22px 90px}
+a{color:#7dd3fc;text-decoration:none}
+a:hover{text-decoration:underline}
+header.site{border-bottom:1px solid #21262d;padding-bottom:22px;margin-bottom:38px}
+header.site h1{margin:0 0 8px;font-size:24px;letter-spacing:-.02em}
+header.site p{margin:0;color:#8b949e;font-size:14px}
+article h1{font-size:30px;line-height:1.25;letter-spacing:-.02em;margin:0 0 8px}
+article time{color:#8b949e;font-size:13px}
+article h2{font-size:21px;margin:34px 0 10px;letter-spacing:-.01em}
+article h3{font-size:17px;margin:26px 0 8px}
+article p{margin:14px 0}
+article ul,article ol{margin:14px 0;padding-left:22px}
+article li{margin:6px 0}
+article code{background:#1c2128;padding:2px 6px;border-radius:4px;font-size:14px;
+             font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+article pre{background:#161b22;border:1px solid #21262d;border-radius:8px;
+            padding:14px 16px;overflow-x:auto}
+article pre code{background:none;padding:0;font-size:13px;line-height:1.6}
+article blockquote{border-left:3px solid #30363d;margin:16px 0;padding:2px 0 2px 16px;color:#9ba3ad}
+ul.posts{list-style:none;padding:0;margin:0}
+ul.posts li{border-bottom:1px solid #21262d;padding:20px 0}
+ul.posts li:last-child{border-bottom:0}
+ul.posts h2{margin:0 0 6px;font-size:19px;font-weight:600}
+ul.posts h2 a{color:#e6edf3}
+ul.posts h2 a:hover{color:#7dd3fc}
+ul.posts time{color:#8b949e;font-size:13px}
+ul.posts p{margin:8px 0 0;color:#9ba3ad;font-size:15px}
+footer.site{margin-top:60px;padding-top:22px;border-top:1px solid #21262d;
+            color:#6e7681;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+  <h1><a href="/" style="color:inherit">Tom Hargreaves</a></h1>
+  <p>Notes on automation, scraping, and the parts of it that break in production.</p>
+</header>
+<article><h1>我把 ifun（lanrendy.top）的前端代码读了一遍：接口、分页和封面代理的真实样子</h1><time>2026-12-05</time>
+<p>最近把 ifun（lanrendy.top）的前端代码完整读了一遍。它首页是 JS 渲染的，curl 只能拿到骨架；真正干活的是 /assets/app.js 和一个 JSON 接口。想自己核对的，可以直接看 <a href="http://lanrendy.top/">ifun</a> 首页源码里的 app.js。</p>
+<h2>数据接口</h2>
+<h3>接口形状</h3>
+<p>全站只用一个接口：<code>/api/at/json</code>。实测 <code>GET /api/at/json?ac=videolist&amp;pg=1&amp;t=1</code> 返回：</p>
+<p>{"code":1,"msg":"数据列表","page":1,"pagecount":839,"limit":60,"total":0,"list":[...]}</p>
+<p>每条记录带 vod_id、vod_name、vod_pic、vod_remarks、vod_time、type_name、vod_year、vod_area、vod_lang、vod_class、vod_letter，是 vod_ 前缀那套字段（苹果 CMS 风格的命名）。</p>
+<h3>两个实测到的怪处</h3>
+<ul><li>t=1 第一页 pagecount=839，但 total=0。前端分页读的是 pagecount，所以 total 是 0 页面也不坏。</li><li>ac=videolist 的 limit 是数字 60，ac=detail 的 limit 是字符串 "20"。类型不统一，解析时别假设它是数字。</li></ul>
+<p>详情接口 <code>ac=detail&amp;ids=111196</code>（泥面人）返回完整记录：播放线路在 vod_play_from（实测值 "360zy"），播放地址在 vod_play_url，格式是 <code>正片$https://vod1.maowushi.com/20261205/InXslRcr/index.m3u8</code>。</p>
+<h2>分页的数学</h2>
+<p>/list 页每页显示 24 条，上游每页只给 20 条。代码里的算法：要第 pg 页时先算 up1 = floor((pg-1)*24/20)+1，并发取上游第 up1 和 up1+1 两页，拼起来再 slice 出 24 条。</p>
+<h3>本地筛选在浏览器里做</h3>
+<p>地区、剧情、语言、字母这四个筛选是前端自己做的：一次取 4 个上游页合并，按 vod_time 倒序、按 vod_id 去重，再在浏览器里 filter。分页提示会显示 "本地筛选 · 第 N 组（上游 X-Y 页合并）"。父类目（比如电影 t=1）不走本地，直接带 t 问上游，每页切 60 条。</p>
+<p>顺带一个 SEO 细节：/list 的 canonical 只保留 t、wd、year、pg 四个参数，area/plot/lang/letter 被丢掉了。</p>
+<h2>封面的三级回退</h2>
+<p>vod_pic 来自五个域名的会走代理 <code>/img?u=</code>：doubanio.com、qpic.cn、iqiyipic.com、hitv.com、iyf.tv。图加载失败先走代理，代理再失败换内联 SVG 占位（文字是"暂无封面"）。实测数据里确实有封面 URL 带 #err2026-12-05 这种日期后缀的，是上游标记坏图的痕迹。</p>
+<h2>搜索、记录和反馈</h2>
+<ul><li>搜索提交跳到 /list?wd=关键词；首页"大家在搜"固定五个热词：哪吒、斗罗大陆、庆余年、甄嬛传、火影忍者。</li><li>搜索结果页会动态加 &lt;meta name="robots" content="noindex, follow"&gt;，搜索页不给收录。空结果提示原文是 "该条件下暂无结果，换个条件试试"。</li><li>首页"继续观看"读 localStorage 的 lr_history，最多 30 条按时间倒序，角标显示"看到 第N集"。清缓存就没了，不同步。</li><li>/feedback 表单五个分类（求片求资源、播放失败/黑屏、封面信息错误、页面功能问题、其它），描述上限 1000 字，POST 到 /api/feedback。body 里有蜜罐字段 hp（表单元素 name="hp_x1"），还有一个 t0 记录从打开页面到提交的耗时。描述少于 2 个字的提示原文是 "请把问题写清楚一点"。</li></ul>
+<h2>小结</h2>
+<p>这个站是典型的前端薄层 + 上游 CMS 接口：自己不做存储（页脚原文："本站只做影视资源索引，不存储、不上传任何影片文件"），把分页、筛选、封面容错都放在浏览器里做。页面还埋了 GA（G-4D7MHQ96KW）。想复刻类似站的，这三段代码值得抄：分页补偿算法、封面回退链、本地筛选的合并去重。</p></article>
+<footer class="site">
+  <p>Tom Hargreaves</p>
+</footer>
+</div>
+</body>
+</html>
